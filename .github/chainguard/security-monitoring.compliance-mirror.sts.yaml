@@ -1,0 +1,27 @@
+# Lets the "Compliance policies mirror" workflow of ddoghq/security-monitoring
+# open and update the bot/compliance-mirror PR here, which carries the
+# compliance/containers files that generate-runtime-config writes from that
+# repository's host benchmark rules.
+#
+# Source repo:  https://github.com/ddoghq/security-monitoring
+# Workflow:     .github/workflows/compliance-policies-mirror.yml (push to main / workflow_dispatch)
+# Grants:       contents:write (create the signed commit and the branch through the API)
+#               pull_requests:write (open, update, label, or close the mirror PR)
+# Approval:     the prapprover rule security-agent-policies-compliance-mirror (dd-source)
+issuer: https://token.actions.githubusercontent.com
+
+# ddoghq/security-monitoring has immutable subject customization enabled, so
+# the subject tags the org and repo with their IDs (230443989/1379465294):
+#   gh api repos/ddoghq/security-monitoring/actions/oidc/customization/sub
+# The IDs are optional so the policy still matches if that setting is turned off.
+subject_pattern: "repo:ddoghq(@230443989)?/security-monitoring(@1379465294)?:ref:refs/heads/main"
+
+claim_pattern:
+  event_name: (push|workflow_dispatch)
+  ref: refs/heads/main
+  ref_protected: "true"
+  job_workflow_ref: ddoghq/security-monitoring/\.github/workflows/compliance-policies-mirror\.yml@refs/heads/main
+
+permissions:
+  contents: write
+  pull_requests: write
